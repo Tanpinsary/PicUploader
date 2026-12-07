@@ -1,0 +1,56 @@
+{
+  "name": "@t4np/picupload",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --config worker/wrangler.jsonc",
+    "types": "wrangler types --config worker/wrangler.jsonc worker/env.d.ts --include-runtime false",
+    "check": "tsc -p worker && tsc -p cli",
+    "test": "node --test tests/*.test.ts",
+    "install:cli": "node cli/install.ts",
+    "build:cli": "tsc -p cli --noEmit false --rootDir . --outDir dist --rewriteRelativeImportExtensions && cp cli/clipboard.js dist/cli/clipboard.js && chmod +x dist/cli/picupload.js",
+    "prepack": "npm run build:cli",
+    "configure": "node scripts/configure.ts",
+    "secret": "wrangler secret put UPLOAD_TOKEN --config worker/wrangler.production.jsonc",
+    "deploy": "wrangler deploy --config worker/wrangler.production.jsonc",
+    "deploy:first": "npm run configure && npm run secret && npm run deploy",
+    "prepublishOnly": "npm run check && npm test"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^7.0.2",
+    "wrangler": "4.171.1",
+    "@types/node": "^24.12.0",
+    "jsonc-parser": "^3.3.1"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "version": "0.2.0",
+  "bin": {
+    "picupload": "dist/cli/picupload.js"
+  },
+  "files": [
+    "dist/cli/picupload.js",
+    "dist/cli/config.js",
+    "dist/cli/upload.js",
+    "dist/cli/system-clipboard.js",
+    "dist/cli/clipboard.js",
+    "dist/shared/images.js",
+    "docs/api.md",
+    "docs/development.md"
+  ],
+  "description": "Upload images from your clipboard, files, or folders to a self-hosted Cloudflare R2 image host on macOS and Linux.",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tanpinsary/PicUploader.git"
+  }
+}
